@@ -7,7 +7,7 @@ h1{font-size:28px;margin:0 0 4px}.sub{opacity:.7;margin-bottom:20px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
 .card{background:#1a1f38;border:1px solid #2b3260;border-radius:20px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .label{font-size:15px;opacity:.85}.big{font-size:34px;font-weight:800}.unit{font-size:16px;opacity:.7}
-canvas{width:100%;height:110px;display:block;margin-top:10px}
+canvas{width:100%;height:170px;display:block;margin-top:10px}
 a{color:#8ab4ff}.btns{margin:18px 0}.btns a{display:inline-block;background:#2b3260;color:#fff;text-decoration:none;padding:10px 16px;border-radius:999px;margin-right:8px}
 </style></head><body>
 <h1>🇷🇴 RAI Demo History</h1><div class="sub" id="sub">Loading…</div>
@@ -25,21 +25,41 @@ fetch('history.json?t='+Date.now()).then(r=>r.json()).then(h=>{
     return `<div class="card"><div class="label">${l}</div>
       <div class="big">${pct}<span class="unit">% up</span></div>
       <div class="label">last ${last?last.ms+' ms':'—'} · ${rows.length-ok} failures</div>
-      <canvas data-label="${l}" width="640" height="220"></canvas></div>`}).join('');
+      <canvas data-label="${l}" width="720" height="340"></canvas></div>`}).join('');
   document.querySelectorAll('canvas').forEach(cv=>{
     const l=cv.dataset.label, ctx=cv.getContext('2d'), W=cv.width,H=cv.height;
-    const pts=h.map(r=>r.checks[l]);
-    const vals=pts.map(p=>p&&p.ms).filter(v=>v!=null);
+    const L=78,R=16,T=34,B=54, PW=W-L-R, PH=H-T-B;
+    const pts=h.map(r=>({t:new Date(r.t), c:r.checks[l]}));
+    const vals=pts.map(p=>p.c&&p.c.ms).filter(v=>v!=null);
     const max=Math.max(500,...vals)*1.15;
-    ctx.strokeStyle='rgba(255,255,255,.15)';ctx.beginPath();ctx.moveTo(0,H-20);ctx.lineTo(W,H-20);ctx.stroke();
+    const t0=pts[0].t.getTime(), t1=pts[pts.length-1].t.getTime()||t0+1;
+    const X=t=>L+(t1===t0?PW/2:(t-t0)/(t1-t0)*PW);
+    const Y=v=>T+PH-(v/max)*PH;
+    ctx.font='20px system-ui';
+    // horizontal gridlines + vertical axis values (ms)
+    for(let i=0;i<=4;i++){const v=max*i/4,y=Y(v);
+      ctx.strokeStyle='rgba(255,255,255,.14)';ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(W-R,y);ctx.stroke();
+      ctx.fillStyle='rgba(255,255,255,.65)';ctx.textAlign='right';ctx.fillText(Math.round(v),L-10,y+7);}
+    ctx.fillStyle='rgba(255,255,255,.65)';ctx.textAlign='left';ctx.fillText('ms',8,24);
+    // vertical gridlines + horizontal axis times
+    const fmt=d=>d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+    const fmtD=d=>d.toLocaleDateString([],{day:'numeric',month:'short'})+' '+fmt(d);
+    for(let i=0;i<=4;i++){const tt=t0+(t1-t0)*i/4,x=X(tt);
+      ctx.strokeStyle='rgba(255,255,255,.08)';ctx.beginPath();ctx.moveTo(x,T);ctx.lineTo(x,T+PH);ctx.stroke();
+      ctx.fillStyle='rgba(255,255,255,.65)';ctx.textAlign=i===0?'left':i===4?'right':'center';
+      ctx.fillText(t1-t0>86400000?fmtD(new Date(tt)):fmt(new Date(tt)),x,H-18);}
+    // axes
+    ctx.strokeStyle='rgba(255,255,255,.4)';ctx.beginPath();ctx.moveTo(L,T);ctx.lineTo(L,T+PH);ctx.lineTo(W-R,T+PH);ctx.stroke();
+    // trend line + points, red X for failures
     ctx.strokeStyle=COLORS[l];ctx.lineWidth=3;ctx.beginPath();let started=false;
-    pts.forEach((p,i)=>{const x=pts.length<2?W/2:i/(pts.length-1)*(W-16)+8;
-      if(p&&p.ms!=null){const y=H-20-(p.ms/max)*(H-50);started?ctx.lineTo(x,y):ctx.moveTo(x,y);started=true;
-        ctx.fillStyle=COLORS[l];ctx.beginPath();ctx.arc(x,y,4,0,7);ctx.fill();}
-      else{ctx.fillStyle='#ff4d4d';ctx.beginPath();ctx.arc(x,H-20,6,0,7);ctx.fill();started=false;}});
+    pts.forEach(p=>{const x=X(p.t.getTime());
+      if(p.c&&p.c.ms!=null){const y=Y(p.c.ms);started?ctx.lineTo(x,y):ctx.moveTo(x,y);started=true;}
+      else started=false;});
     ctx.stroke();
-    ctx.fillStyle='rgba(255,255,255,.55)';ctx.font='20px system-ui';
-    ctx.fillText(Math.round(max)+' ms',8,24);
+    pts.forEach(p=>{const x=X(p.t.getTime());
+      if(p.c&&p.c.ms!=null){ctx.fillStyle=COLORS[l];ctx.beginPath();ctx.arc(x,Y(p.c.ms),5,0,7);ctx.fill();}
+      else{ctx.strokeStyle='#ff4d4d';ctx.lineWidth=4;const y=T+PH-8;
+        ctx.beginPath();ctx.moveTo(x-7,y-7);ctx.lineTo(x+7,y+7);ctx.moveTo(x+7,y-7);ctx.lineTo(x-7,y+7);ctx.stroke();}});
   });
 }).catch(()=>{document.getElementById('sub').textContent='No history yet — first check will create it.'});
 </script></body></html>
