@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAI Demo Status</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0f1220;color:#eef1ff;padding:24px}
+h1{font-size:28px;margin:0 0 4px}.sub{opacity:.7;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{background:#1a1f38;border:1px solid #2b3260;border-radius:20px;padding:20px;display:flex;gap:16px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.light{width:44px;height:104px;background:#111;border-radius:14px;display:flex;flex-direction:column;justify-content:space-around;align-items:center;padding:8px 0;flex:none}
+.lamp{width:26px;height:26px;border-radius:50%;background:#333;opacity:.35}
+.on-red{background:#ff4d4d;opacity:1;box-shadow:0 0 18px #ff4d4d}.on-amber{background:#ffb020;opacity:1;box-shadow:0 0 18px #ffb020}.on-green{background:#2ee66b;opacity:1;box-shadow:0 0 18px #2ee66b}
+.label{font-size:15px;opacity:.85}.value{font-size:34px;font-weight:800;line-height:1.1}.time{font-size:12px;opacity:.6}
+a{color:#8ab4ff}.btns{margin:18px 0}.btns a{display:inline-block;background:#2b3260;color:#fff;text-decoration:none;padding:10px 16px;border-radius:999px;margin-right:8px}
+</style></head><body>
+<h1>🇷🇴 RAI Demo Status</h1><div class="sub" id="updated">Loading…</div>
+<div class="btns"><a href="https://huggingface.co/spaces/rai-llm/rai-chat">▶ Try demo</a><a href="https://stats.uptimerobot.com/CRAkmC2yRH">Uptime page</a></div>
+<div class="grid" id="grid"></div>
+<script>
+const fallback={updated:"2027-01-01 15:43 Vienna",checks:[
+{label:"Demo page",status:"green",value:"429 ms",time:"page opens"},
+{label:"App inside",status:"green",value:"OK",time:"load button + model"},
+{label:"Model library",status:"amber",value:"?",time:"checker timeout"},
+{label:"Model files",status:"green",value:"200",time:"config + dictionary"},
+{label:"Phone test",status:"red",value:"Failed",time:"1 Jan 14:46"},
+{label:"Laptop test",status:"green",value:"3.5 min",time:"first load, then OK"},
+{label:"Monday demo",status:"amber",value:"4 Jan",time:"presenter + backup TBD"}]};
+function render(d){document.getElementById('updated').textContent='Last checked: '+d.updated;
+document.getElementById('grid').innerHTML=d.checks.map(c=>`<div class="card"><div class="light">
+<div class="lamp ${c.status=='red'?'on-red':''}"></div><div class="lamp ${c.status=='amber'?'on-amber':''}"></div><div class="lamp ${c.status=='green'?'on-green':''}"></div></div>
+<div><div class="label">${c.label}</div><div class="value">${c.value}</div><div class="time">${c.time}</div></div></div>`).join('');}
+fetch('status.json?t='+Date.now()).then(r=>r.ok?r.json():Promise.reject()).then(render).catch(()=>render(fallback));
+</script></body></html>
