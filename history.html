@@ -17,7 +17,7 @@ a{color:#8ab4ff}.btns{margin:18px 0}.btns a{display:inline-block;background:#2b3
 const COLORS={"Demo page":"#2ee66b","App inside":"#8ab4ff","Model library":"#ffb020","Model files":"#ff7ad9"};
 fetch('history.json?t='+Date.now()).then(r=>r.json()).then(h=>{
   const labels=Object.keys(COLORS);
-  document.getElementById('sub').textContent=h.length+' checks stored · every 30 min · last: '+(h.length?h[h.length-1].t.replace('T',' ').replace('Z',' UTC'):'—');
+  document.getElementById('sub').textContent=h.length+' checks stored · 30 min, 5 min in demo · last: '+(h.length?h[h.length-1].t.replace('T',' ').replace('Z',' UTC'):'—');
   document.getElementById('grid').innerHTML=labels.map(l=>{
     const rows=h.map(r=>r.checks[l]).filter(Boolean);
     const ok=rows.filter(r=>r.ok).length, pct=rows.length?Math.round(ok/rows.length*100):0;
