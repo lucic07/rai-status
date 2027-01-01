@@ -1,0 +1,47 @@
+{
+  "updated": "2027-01-01 14:57 UTC",
+  "checks": [
+    {
+      "label": "Demo page",
+      "status": "green",
+      "value": "488 ms",
+      "time": "page opens"
+    },
+    {
+      "label": "App inside",
+      "status": "green",
+      "value": "591 ms",
+      "time": "load button + model"
+    },
+    {
+      "label": "Model library",
+      "status": "red",
+      "value": "Down",
+      "time": "runs model in browser"
+    },
+    {
+      "label": "Model files",
+      "status": "green",
+      "value": "620 ms",
+      "time": "config + dictionary"
+    },
+    {
+      "label": "Phone test",
+      "status": "red",
+      "value": "Failed",
+      "time": "1 Jan 14:46"
+    },
+    {
+      "label": "Laptop test",
+      "status": "green",
+      "value": "3.5 min",
+      "time": "first load, then OK"
+    },
+    {
+      "label": "Monday demo",
+      "status": "amber",
+      "value": "4 Jan",
+      "time": "presenter + backup TBD"
+    }
+  ]
+}
