@@ -51,13 +51,13 @@ fetch('history.json?t='+Date.now()).then(r=>r.json()).then(h=>{
     // axes
     ctx.strokeStyle='rgba(255,255,255,.4)';ctx.beginPath();ctx.moveTo(L,T);ctx.lineTo(L,T+PH);ctx.lineTo(W-R,T+PH);ctx.stroke();
     // trend line + points, red X for failures
-    ctx.strokeStyle=COLORS[l];ctx.lineWidth=3;ctx.beginPath();let started=false;
+    ctx.strokeStyle=COLORS[l];ctx.lineWidth=4;ctx.lineJoin='round';ctx.lineCap='round';ctx.beginPath();let started=false;
     pts.forEach(p=>{const x=X(p.t.getTime());
       if(p.c&&p.c.ms!=null){const y=Y(p.c.ms);started?ctx.lineTo(x,y):ctx.moveTo(x,y);started=true;}
-      else started=false;});
+      });
     ctx.stroke();
     pts.forEach(p=>{const x=X(p.t.getTime());
-      if(p.c&&p.c.ms!=null){ctx.fillStyle=COLORS[l];ctx.beginPath();ctx.arc(x,Y(p.c.ms),5,0,7);ctx.fill();}
+      if(p.c&&p.c.ms!=null){ctx.fillStyle=COLORS[l];ctx.beginPath();ctx.arc(x,Y(p.c.ms),3,0,7);ctx.fill();}
       else{ctx.strokeStyle='#ff4d4d';ctx.lineWidth=4;const y=T+PH-8;
         ctx.beginPath();ctx.moveTo(x-7,y-7);ctx.lineTo(x+7,y+7);ctx.moveTo(x+7,y-7);ctx.lineTo(x-7,y+7);ctx.stroke();}});
   });
