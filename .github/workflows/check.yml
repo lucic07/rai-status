@@ -7,6 +7,9 @@ on:
     paths: ["trigger.txt"]
 permissions:
   contents: write
+concurrency:
+  group: rai-collector
+  cancel-in-progress: false
 jobs:
   check:
     runs-on: ubuntu-latest
