@@ -8,12 +8,20 @@ h1{font-size:28px;margin:0 0 4px}.sub{opacity:.7;margin-bottom:20px}
 .card{background:#1a1f38;border:1px solid #2b3260;border-radius:20px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .label{font-size:15px;opacity:.85}.big{font-size:34px;font-weight:800}.unit{font-size:16px;opacity:.7}
 canvas{width:100%;height:170px;display:block;margin-top:10px}
-a{color:#8ab4ff}.btns{margin:18px 0}.btns a{display:inline-block;background:#2b3260;color:#fff;text-decoration:none;padding:10px 16px;border-radius:999px;margin-right:8px}
+a{color:#8ab4ff}
+.info-btn{float:right;background:#2b3260;color:#fff;border:1px solid #46509a;width:34px;height:34px;border-radius:50%;font-size:18px;font-weight:700;cursor:pointer}
+.info{display:none;background:#12172e;border:1px solid #2b3260;border-radius:14px;padding:14px;margin-top:12px;line-height:1.5;font-size:15px}
+.info.open{display:block}.btns{margin:18px 0}.btns a{display:inline-block;background:#2b3260;color:#fff;text-decoration:none;padding:10px 16px;border-radius:999px;margin-right:8px}
 </style></head><body>
 <h1>🇷🇴 RAI Demo History</h1><div class="sub" id="sub">Loading…</div>
 <div class="btns"><a href="index.html">← Status now</a><a href="https://huggingface.co/spaces/rai-llm/rai-chat">▶ Try demo</a></div>
 <div class="grid" id="grid"></div>
 <script>
+const INFO={
+"Demo page":"Checks the public demo link opens (huggingface.co/spaces/rai-llm/rai-chat). Green = page reachable. This alone does NOT prove the model loads — that is why there are more checks.",
+"App inside":"Checks the app page inside the demo loads, with the load button and model reference. Green = the visitor sees the real app, not an error page.",
+"Model library":"Checks the library that runs the model in the visitor browser (transformers, from jsDelivr CDN). If this is down, pressing load fails — like the phone test.",
+"Model files":"Checks the model files are reachable (config + tokenizer dictionary on Hugging Face). The big ~480 MB model downloads from here on first load."};
 const COLORS={"Demo page":"#2ee66b","App inside":"#8ab4ff","Model library":"#ffb020","Model files":"#ff7ad9"};
 fetch('history.json?t='+Date.now()).then(r=>r.json()).then(h=>{
   const labels=Object.keys(COLORS);
@@ -22,7 +30,7 @@ fetch('history.json?t='+Date.now()).then(r=>r.json()).then(h=>{
     const rows=h.map(r=>r.checks[l]).filter(Boolean);
     const ok=rows.filter(r=>r.ok).length, pct=rows.length?Math.round(ok/rows.length*100):0;
     const last=[...rows].reverse().find(r=>r.ms!=null);
-    return `<div class="card"><div class="label">${l}</div>
+    return `<div class="card"><button class="info-btn" aria-label="Info" onclick="this.nextElementSibling.nextElementSibling.classList.toggle('open')">i</button><div class="label">${l}</div><div class="info">${INFO[l]}</div>
       <div class="big">${pct}<span class="unit">% up</span></div>
       <div class="label">last ${last?last.ms+' ms':'—'} · ${rows.length-ok} failures</div>
       <canvas data-label="${l}" width="720" height="340"></canvas></div>`}).join('');
