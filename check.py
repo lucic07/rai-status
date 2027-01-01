@@ -38,7 +38,7 @@ manual = [
 out = {"updated": stamp, "checks": checks + manual}
 open("status.json", "w").write(json.dumps(out, indent=2))
 
-# History: one row per run, keep last 2000 runs (~41 days at 30-min cadence)
+# History: one row per run, keep last 10000 runs
 history = []
 if os.path.exists("history.json"):
     try:
@@ -47,7 +47,7 @@ if os.path.exists("history.json"):
         history = []
 history.append({"t": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
                 "checks": {c["label"]: {"ms": c["ms"], "ok": c["status"] == "green"} for c in checks}})
-history = history[-2000:]
+history = history[-10000:]
 open("history.json", "w").write(json.dumps(history))
 print(json.dumps(out, indent=2))
 print(f"history rows: {len(history)}")
