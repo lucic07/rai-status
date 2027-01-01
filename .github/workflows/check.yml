@@ -1,7 +1,7 @@
 name: RAI status check
 on:
   schedule:
-    - cron: "*/30 * * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 permissions:
   contents: write
@@ -9,11 +9,24 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
+      - name: Decide if this run should check
+        id: gate
+        run: |
+          NOW=$(date -u +%s); MIN=$(date -u +%M); DAY=$(date -u +%d); HOUR=$(date -u +%H)
+          RUN=no
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then RUN=yes; fi
+          if [ "$DAY" = "04" ] && [ "$HOUR" -ge 16 ] && [ "$HOUR" -lt 20 ]; then RUN=yes; fi
+          if [ "$MIN" -lt 5 ] || { [ "$MIN" -ge 30 ] && [ "$MIN" -lt 35 ]; }; then RUN=yes; fi
+          echo "run=$RUN" >> $GITHUB_OUTPUT
+          echo "Gate: day=$DAY hour=$HOUR min=$MIN run=$RUN"
       - uses: actions/checkout@v4
+        if: steps.gate.outputs.run == 'yes'
       - run: python3 check.py
-      - run: |
+        if: steps.gate.outputs.run == 'yes'
+      - if: steps.gate.outputs.run == 'yes'
+        run: |
           git config user.name "rai-status-bot"
           git config user.email "actions@github.com"
-          git add status.json
+          git add status.json history.json
           git diff --cached --quiet || git commit -m "status update"
           git push
