@@ -28,7 +28,8 @@ jobs:
           import json, os, subprocess
           with open("status.json") as f:
               data = json.load(f)
-          red = [c.get("label", "unknown") for c in data.get("checks", []) if c.get("status") == "red"]
+          allowed = {"Demo page", "App inside", "Model library", "Model files"}
+          red = [c.get("label", "unknown") for c in data.get("checks", []) if c.get("status") == "red" and c.get("label") in allowed]
           url = os.environ.get("DISCORD_WEBHOOK_URL", "")
           if red and url:
               payload = json.dumps({"content": "🔴 RAI demo check failed: " + ", ".join(red)})
