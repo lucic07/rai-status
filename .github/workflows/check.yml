@@ -30,13 +30,25 @@ jobs:
             git push || (git pull --rebase && git push) || true
             python3 - <<'PY'
           import json, os, subprocess
-          with open("status.json") as f:
-              data = json.load(f)
-          allowed = {"Demo page", "App inside", "Model library", "Model files"}
-          red = [c.get("label", "unknown") for c in data.get("checks", []) if c.get("status") == "red" and c.get("label") in allowed]
           url = os.environ.get("DISCORD_WEBHOOK_URL", "")
-          if red and url:
-              payload = json.dumps({"content": "🔴 RAI demo check failed: " + ", ".join(red)})
+          labels = ["Demo page", "App inside", "Model library", "Model files"]
+          try:
+            with open("history.json") as f:
+              history = json.load(f)
+          except Exception:
+            history = []
+          if url and isinstance(history, list) and len(history) >= 2:
+            previous, current = history[-2], history[-1]
+            for label in labels:
+              was_ok = previous.get("checks", {}).get(label, {}).get("ok")
+              is_ok = current.get("checks", {}).get(label, {}).get("ok")
+              if was_ok is True and is_ok is False:
+                content = f"🔴 DEMO DOWN — {label} nu răspunde\nImpact: vizitatorii nu pot încărca demo-ul\nStatus: https://lucic07.github.io/rai-status/"
+              elif was_ok is False and is_ok is True:
+                content = f"🟢 DEMO UP — {label} răspunde din nou\nStatus: https://lucic07.github.io/rai-status/"
+              else:
+                continue
+              payload = json.dumps({"content": content})
               subprocess.run(["curl", "-sS", "-X", "POST", "-H", "Content-Type: application/json", "-d", payload, url], check=False)
           PY
             if [ "$i" -lt 60 ]; then
