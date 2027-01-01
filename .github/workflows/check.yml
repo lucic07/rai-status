@@ -19,3 +19,18 @@ jobs:
           git add status.json history.json
           git diff --cached --quiet || git commit -m "status update"
           git push
+      - name: Discord alert on failed check
+        if: always()
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+          with open("status.json") as f:
+              data = json.load(f)
+          red = [c.get("label", "unknown") for c in data.get("checks", []) if c.get("status") == "red"]
+          url = os.environ.get("DISCORD_WEBHOOK_URL", "")
+          if red and url:
+              payload = json.dumps({"content": "🔴 RAI demo check failed: " + ", ".join(red)})
+              subprocess.run(["curl", "-sS", "-X", "POST", "-H", "Content-Type: application/json", "-d", payload, url], check=True)
+          PY
