@@ -10,21 +10,22 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
-      - run: python3 check.py
-      - run: |
-          git config user.name "rai-status-bot"
-          git config user.email "actions@github.com"
-          git add status.json history.json
-          git diff --cached --quiet || git commit -m "status update"
-          git push
-      - name: Discord alert on failed check
-        if: always()
+      - name: Collector loop
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
         run: |
-          python3 - <<'PY'
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          for i in $(seq 1 60); do
+            echo "Iteration $i/60 at $(date -u +%FT%TZ)"
+            python3 check.py || true
+            git add status.json history.json
+            git commit -m "RAI status check" || true
+            git push || (git pull --rebase && git push) || true
+            python3 - <<'PY'
           import json, os, subprocess
           with open("status.json") as f:
               data = json.load(f)
@@ -33,5 +34,9 @@ jobs:
           url = os.environ.get("DISCORD_WEBHOOK_URL", "")
           if red and url:
               payload = json.dumps({"content": "🔴 RAI demo check failed: " + ", ".join(red)})
-              subprocess.run(["curl", "-sS", "-X", "POST", "-H", "Content-Type: application/json", "-d", payload, url], check=True)
+              subprocess.run(["curl", "-sS", "-X", "POST", "-H", "Content-Type: application/json", "-d", payload, url], check=False)
           PY
+            if [ "$i" -lt 60 ]; then
+              sleep 300
+            fi
+          done
