@@ -11,10 +11,12 @@ canvas{width:100%;height:170px;display:block;margin-top:10px}
 a{color:#8ab4ff}
 .info-btn{float:right;background:#2b3260;color:#fff;border:1px solid #46509a;width:34px;height:34px;border-radius:50%;font-size:18px;font-weight:700;cursor:pointer}
 .info{display:none;background:#12172e;border:1px solid #2b3260;border-radius:14px;padding:14px;margin-top:12px;line-height:1.5;font-size:15px}
-.info.open{display:block}.btns{margin:18px 0}.btns a{display:inline-block;background:#2b3260;color:#fff;text-decoration:none;padding:10px 16px;border-radius:999px;margin-right:8px}
+.info.open{display:block}.btns{margin:18px 0}.btns button{background:#2b3260;color:#fff;border:1px solid #46509a;padding:10px 16px;border-radius:999px;margin-right:8px;cursor:pointer;font-size:15px}.btns button.on{background:#46509a;font-weight:700}.btns a{display:inline-block;background:#2b3260;color:#fff;text-decoration:none;padding:10px 16px;border-radius:999px;margin-right:8px}
 </style></head><body>
 <h1>🇷🇴 RAI Demo History</h1><div class="sub" id="sub">Loading…</div>
-<div class="btns"><a href="index.html">← Status now</a><a href="https://huggingface.co/spaces/rai-llm/rai-chat">▶ Try demo</a></div>
+<div class="btns" id="ranges">
+<button data-h="1">1h</button><button data-h="6">6h</button><button data-h="24">24h</button><button data-h="168">7d</button><button data-h="0" class="on">All</button>
+</div><div class="btns"><a href="index.html">← Status now</a><a href="https://huggingface.co/spaces/rai-llm/rai-chat">▶ Try demo</a></div>
 <div class="grid" id="grid"></div>
 <script>
 const INFO={
@@ -23,7 +25,9 @@ const INFO={
 "Model library":"Checks the library that runs the model in the visitor browser (transformers, from jsDelivr CDN). If this is down, pressing load fails — like the phone test.",
 "Model files":"Checks the model files are reachable (config + tokenizer dictionary on Hugging Face). The big ~480 MB model downloads from here on first load."};
 const COLORS={"Demo page":"#2ee66b","App inside":"#8ab4ff","Model library":"#ffb020","Model files":"#ff7ad9"};
-fetch('history.json?t='+Date.now()).then(r=>r.json()).then(h=>{
+let ALL=[];
+function render(h){
+
   const labels=Object.keys(COLORS);
   document.getElementById('sub').textContent=h.length+' checks stored · 30 min, 5 min in demo · last: '+(h.length?h[h.length-1].t.replace('T',' ').replace('Z',' UTC'):'—');
   document.getElementById('grid').innerHTML=labels.map(l=>{
@@ -69,5 +73,11 @@ fetch('history.json?t='+Date.now()).then(r=>r.json()).then(h=>{
       else{ctx.strokeStyle='#ff4d4d';ctx.lineWidth=4;const y=T+PH-8;
         ctx.beginPath();ctx.moveTo(x-7,y-7);ctx.lineTo(x+7,y+7);ctx.moveTo(x+7,y-7);ctx.lineTo(x-7,y+7);ctx.stroke();}});
   });
+}
+fetch('history.json?t='+Date.now()).then(r=>r.json()).then(h=>{ALL=h;render(h);
+ document.querySelectorAll('#ranges button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#ranges button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+  const hrs=+b.dataset.h, cut=Date.now()-hrs*3600000;
+  render(hrs?ALL.filter(r=>new Date(r.t).getTime()>=cut):ALL);});
 }).catch(()=>{document.getElementById('sub').textContent='No history yet — first check will create it.'});
 </script></body></html>
