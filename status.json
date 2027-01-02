@@ -1,33 +1,33 @@
 {
-  "updated": "2027-01-02 16:13 UTC",
+  "updated": "2027-01-02 16:18 UTC",
   "checks": [
     {
       "label": "Demo page",
       "status": "green",
-      "value": "125 ms",
+      "value": "159 ms",
       "time": "page opens",
-      "ms": 125
+      "ms": 159
     },
     {
       "label": "App inside",
       "status": "green",
-      "value": "159 ms",
+      "value": "169 ms",
       "time": "load button + model",
-      "ms": 159
+      "ms": 169
     },
     {
       "label": "Model library",
       "status": "green",
-      "value": "27 ms",
+      "value": "65 ms",
       "time": "runs model in browser",
-      "ms": 27
+      "ms": 65
     },
     {
       "label": "Model files",
       "status": "green",
-      "value": "137 ms",
+      "value": "139 ms",
       "time": "config + dictionary",
-      "ms": 137
+      "ms": 139
     },
     {
       "label": "Phone test",
