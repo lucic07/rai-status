@@ -16,6 +16,8 @@ jobs:
     timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
+        with:
+        ref: main
       - name: Collector loop
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
@@ -27,7 +29,7 @@ jobs:
             python3 check.py || true
             git add status.json history.json
             git commit -m "RAI status check" || true
-            git push || (git pull --rebase && git push) || true
+            git push origin HEAD:main || (git pull --rebase origin main && git push origin HEAD:main) || true
             python3 - <<'PY'
           import json, os, subprocess
           url = os.environ.get("DISCORD_WEBHOOK_URL", "")
