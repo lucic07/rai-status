@@ -1,26 +1,26 @@
 {
-  "updated": "2027-01-02 11:32 UTC",
+  "updated": "2027-01-02 11:37 UTC",
   "checks": [
     {
       "label": "Demo page",
       "status": "green",
-      "value": "78 ms",
+      "value": "81 ms",
       "time": "page opens",
-      "ms": 78
+      "ms": 81
     },
     {
       "label": "App inside",
       "status": "green",
-      "value": "127 ms",
+      "value": "137 ms",
       "time": "load button + model",
-      "ms": 127
+      "ms": 137
     },
     {
       "label": "Model library",
       "status": "green",
-      "value": "35 ms",
+      "value": "44 ms",
       "time": "runs model in browser",
-      "ms": 35
+      "ms": 44
     },
     {
       "label": "Model files",
